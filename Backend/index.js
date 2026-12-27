@@ -13,5 +13,6 @@ app.get('/api/health', async (req, res) => {
 });
 
 app.use('/api/auth', require('./routes/auth'));
+app.use('/api/extract', require('./routes/extract'));
 const PORT = process.env.PORT || 5001;
 app.listen(PORT, () => console.log('Server running on', PORT));
