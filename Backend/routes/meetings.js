@@ -45,4 +45,39 @@ router.post('/', auth, async (req, res) => {
   }
 });
 
+router.get('/', auth, async (req, res) => {
+  const result = await pool.query(
+    `SELECT m.id, m.title, m.summary, m.created_at
+     FROM meetings m
+     JOIN team_members tm ON tm.team_id = m.team_id
+     WHERE tm.user_id = $1
+     ORDER BY m.created_at DESC`,
+    [req.userId]
+  );
+  res.json(result.rows);
+});
+
+router.get('/:id', auth, async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) return res.status(404).json({ message: 'Not found' });
+
+  const meeting = await pool.query(
+    `SELECT m.* FROM meetings m
+     JOIN team_members tm ON tm.team_id = m.team_id
+     WHERE m.id = $1 AND tm.user_id = $2`,
+    [id, req.userId]
+  );
+  if (!meeting.rows[0]) return res.status(404).json({ message: 'Not found' });
+
+  const decisions = await pool.query('SELECT id, text FROM decisions WHERE meeting_id = $1', [id]);
+  const tasks = await pool.query(
+    `SELECT id, title, assignee_name, status,
+            to_char(due_date, 'YYYY-MM-DD') AS due_date
+     FROM tasks WHERE meeting_id = $1 ORDER BY id`,
+    [id]
+  );
+
+  res.json({ ...meeting.rows[0], decisions: decisions.rows, tasks: tasks.rows });
+});
+
 module.exports = router;
