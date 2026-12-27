@@ -40,6 +40,7 @@ CREATE TABLE IF NOT EXISTS tasks (
   due_date DATE,
   status TEXT NOT NULL DEFAULT 'todo' CHECK (status IN ('todo', 'doing', 'done'))
 );
+ALTER TABLE tasks ADD COLUMN IF NOT EXISTS assignee_name TEXT;
 `;
 
 async function main() {
