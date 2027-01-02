@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 const API = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
 
-export default function NewMeeting() {
+export default function NewMeeting({ onSaved }) {
   const [meetingDate, setMeetingDate] = useState('');
   const [notes, setNotes] = useState('');
   const [result, setResult] = useState(null);
@@ -60,6 +60,7 @@ export default function NewMeeting() {
       if (!res.ok) return setError(data.message);
 
       setMessage('Meeting saved');
+      onSaved();
       setTitle('');
       setNotes('');
       setMeetingDate('');

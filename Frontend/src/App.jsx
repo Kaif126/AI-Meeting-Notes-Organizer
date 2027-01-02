@@ -1,5 +1,7 @@
 import { useState } from 'react';
+import Dashboard from './Dashboard';
 import NewMeeting from './NewMeeting';
+
 
 const API = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
 
@@ -8,6 +10,7 @@ export default function App() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [refresh, setRefresh] = useState(0);
 
   async function handleLogin(e) {
     e.preventDefault();
@@ -31,12 +34,14 @@ export default function App() {
     localStorage.removeItem('token');
     setToken(null);
   }
+  
 
   if (token) {
     return (
       <div>
         <h2>You are logged in</h2>
-        <NewMeeting />
+       <NewMeeting onSaved={() => setRefresh((n) => n + 1)} />
+       <Dashboard refresh={refresh} />
         <button onClick={logout}>Log out</button>
       </div>
     );
