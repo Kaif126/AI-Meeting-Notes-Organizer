@@ -4,7 +4,8 @@ const cors = require('cors');
 const pool = require('./db');
 
 const app = express();
-app.use(cors());
+const allowed = process.env.CLIENT_URL || 'http://localhost:5173';
+app.use(cors({ origin: allowed }));
 app.use(express.json());
 
 app.get('/api/health', async (req, res) => {
