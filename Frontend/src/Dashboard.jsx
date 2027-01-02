@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
+import MeetingDetails from './MeetingDetails';
 
 const API = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
 
 export default function Dashboard({ refresh }) {
   const [meetings, setMeetings] = useState([]);
   const [error, setError] = useState('');
+  const [selectedId, setSelectedId] = useState(null);
 
   useEffect(() => {
     async function loadMeetings() {
@@ -28,9 +30,12 @@ export default function Dashboard({ refresh }) {
       {error && <p>{error}</p>}
       <ul>
         {meetings.map((m) => (
-          <li key={m.id}>{m.title}</li>
+          <li key={m.id}>
+            <button onClick={() => setSelectedId(m.id)}>{m.title}</button>
+          </li>
         ))}
       </ul>
+      {selectedId && <MeetingDetails key={selectedId} id={selectedId} />}
     </div>
   );
 }
